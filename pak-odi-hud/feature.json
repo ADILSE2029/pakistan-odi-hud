@@ -1,0 +1,28 @@
+{
+  "id": "tri-series-score-hud",
+  "name": "Pakistan Tri-Series Broadcast HUD",
+  "version": "0.4.0",
+  "author": "ADILSE2029",
+  "description": "Portrait-free ODI broadcast HUD with rebalanced native score panels and 896x96 event artwork, animated centre-opening curtains, team framing and vertical adjustment. Offline test build.",
+  "overlay": true,
+  "overlayImages": true,
+  "pictures": true,
+  "match": true,
+  "input": [
+    "h",
+    "dpad-down"
+  ],
+  "settings": {
+    "verticalOffset": 0
+  },
+  "controls": {
+    "verticalOffset": {
+      "label": "HUD vertical offset",
+      "min": -50,
+      "max": 400,
+      "step": 5,
+      "help": "0 is native position. Positive moves up, negative moves down."
+    }
+  },
+  "menu": "HUD Position"
+}

@@ -1,0 +1,7 @@
+dist/
+# copies of the game's own files (e.g. XAML for ec-feature ui-diff): never commit them
+game/
+# ec-feature preview's pages and pictures
+preview/
+# Local validation output includes machine-specific paths.
+/validation-v2.json

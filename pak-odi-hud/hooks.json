@@ -1,0 +1,94 @@
+{
+  "file": "sim/hud/scorehud/scorehud_state.lua",
+  "anchors": [
+    {
+      "line": "function ScoreHud_State.init(",
+      "count": 1
+    },
+    {
+      "line": "function ScoreHud_State.update(",
+      "count": 1
+    },
+    {
+      "line": "function ScoreHud_State.render(",
+      "count": 1
+    },
+    {
+      "line": "function ScoreHud_State.dontRender(",
+      "count": 1
+    }
+  ],
+  "hooks": [
+    {
+      "target": "ScoreHud_State.init",
+      "when": "after",
+      "call": "event",
+      "event": "hudInit"
+    },
+    {
+      "target": "ScoreHud_State.update",
+      "when": "after",
+      "call": "update"
+    },
+    {
+      "target": "ScoreHud_State.render",
+      "when": "after",
+      "call": "event",
+      "event": "hudRender"
+    },
+    {
+      "target": "ScoreHud_State.dontRender",
+      "when": "after",
+      "call": "event",
+      "event": "hudHide"
+    }
+  ],
+  "moments": [
+    "ball",
+    "ballDead",
+    "boundary",
+    "wicket",
+    "noBall",
+    "wide",
+    "innings",
+    "matchEnd"
+  ],
+  "imports": [
+    "app.settings.setting_data"
+  ],
+  "writes": [
+    "mainHUD"
+  ],
+  "alsoFiles": [
+    {
+      "file": "sim/hud/emotesdisplay_hud.lua",
+      "anchors": [
+        {
+          "line": "function EmotesDisplayHud.update(",
+          "count": 1
+        }
+      ],
+      "hooks": [
+        {
+          "target": "EmotesDisplayHud.update",
+          "when": "after",
+          "call": "event",
+          "event": "hudPosition"
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "file": "sim/hud/emotesdisplay_hud.lua",
+      "class": "NVMEmoteHints",
+      "add": {
+        "EcHudOffset": "number",
+        "EcInfoMode": "int",
+        "EcEventActive": "bool",
+        "EcBannerKind": "string",
+        "EcBannerWidth": "number"
+      }
+    }
+  ]
+}
