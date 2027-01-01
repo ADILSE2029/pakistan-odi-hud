@@ -40,6 +40,7 @@
      <Grid.ColumnDefinitions><ColumnDefinition Width="357"/><ColumnDefinition Width="357"/></Grid.ColumnDefinitions>
      <ContentPresenter Content="{Binding FirstBatter}" ContentTemplate="{StaticResource EcBatter}"/>
      <ContentPresenter Grid.Column="1" Content="{Binding SecondBatter}" ContentTemplate="{StaticResource EcBatter}"/>
+     <!-- EC_EVENTS -->
  </Grid>
  <Grid Width="700" Height="90" HorizontalAlignment="Right">
  <ContentPresenter Content="{Binding BowlingTeam}" ContentTemplate="{StaticResource EcTeamArt}" Height="90" VerticalAlignment="Bottom"><ContentPresenter.RenderTransform><ScaleTransform ScaleX="-1" CenterX="350"/></ContentPresenter.RenderTransform></ContentPresenter>
@@ -116,7 +117,6 @@
      <TextBlock Text="{Binding Tag.EcBowlingReviews, RelativeSource={RelativeSource TemplatedParent}}"/>
  </StackPanel>
  </Grid></Grid>
- <!-- EC_EVENTS -->
  </Grid>
  <HUD:EventView x:Name="EventView" Opacity="0" IsHitTestVisible="False"/>
  <b:Interaction.Triggers><b:PropertyChangedTrigger Binding="{Binding VisualState}"><b:GoToStateAction StateName="{Binding VisualState}" TargetObject="{Binding ElementName=RootGrid}"/></b:PropertyChangedTrigger></b:Interaction.Triggers>

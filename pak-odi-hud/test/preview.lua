@@ -1,23 +1,25 @@
-local function preview(name, info, elapsed, format)
+local function preview(moment, info, elapsed, format)
     local f = load_feature()
-    local engine = f.engine()
-    engine.getRenderInterface = function()
-        return { getScreenResolution = function() return 1920, 1080 end }
-    end
-    f.event("hudInit", {}, engine, { matchType = { name = format or "ONE DAY INTERNATIONAL" } })
-    for _ = 1, 15 do f.update(0.016, {}, engine) end
-    f.event("hudRender", { viewModel = { isEnabled = true } })
-    if name == "ball" then f.setMatch { freeHit = true } end
-    f.moment(name, info or {})
-    f.wait(elapsed or 0.5)
-    return f
+    local hud = {viewModel = {isEnabled = true}}
+    f.event("hudInit", hud, f.engine(), {matchType = {name = format}})
+    f.event("hudRender", hud)
+    if moment == "ball" then f.setMatch {freeHit = true} end
+    f.moment(moment, info)
+    f.wait(elapsed)
+    local hints = f.viewModel("NVMEmoteHints")
+    f.event("hudPosition", {hintsViewModel = hints})
+    return {Tag = hints}
 end
-scene("four", function() return preview("boundary", { runs = 4 }) end)
-scene("six", function() return preview("boundary", { runs = 6 }) end)
-scene("wicket", function() return preview("wicket") end)
-scene("no ball", function() return preview("noBall") end)
-scene("wide", function() return preview("wide") end)
-scene("opening curtain", function() return preview("boundary", { runs = 4 }, 0.12) end)
-scene("T20 six", function() return preview("boundary", { runs = 6 }, nil, "T20") end)
-scene("Test wicket", function() return preview("wicket", {}, nil, "TEST") end)
-scene("T20 free-hit reminder", function() return preview("ball", {}, nil, "T20") end)
+
+screen("ODI opening curtain", "views/hud/pascorehudcontrol.xaml", function()
+    return preview("boundary", {runs = 4}, 0.12, "ONE DAY INTERNATIONAL")
+end)
+screen("T20 six", "views/hud/pascorehudcontrol.xaml", function()
+    return preview("boundary", {runs = 6}, 0.5, "T20")
+end)
+screen("Test wicket", "views/hud/pascorehudcontrol.xaml", function()
+    return preview("wicket", {}, 0.5, "TEST")
+end)
+screen("T20 free-hit reminder", "views/hud/pascorehudcontrol.xaml", function()
+    return preview("ball", {}, 0.5, "T20")
+end)

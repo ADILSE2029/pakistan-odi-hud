@@ -5,12 +5,7 @@ local supportedFormat
 local formatConfirmed = false
 local visible = false
 local fullHud = true
-local viewportHeight = 1080
-local resolutionAt = -1
-local eventPictures = {}
-local nextEventAsset = 1
-local eventNames = { "four", "six", "wicket", "noBall", "wide", "freeHit" }
-local stripX, stripWidth, stripHeight = 506, 714, 90
+local stripWidth = 714
 local notice, pendingNotice
 local noticeInnings, noticeOver
 local noticeDuration = 3.5
@@ -84,11 +79,7 @@ local function verticalOffset()
 end
 
 function M.reset()
-    for _, pair in pairs(eventPictures) do
-        for _, picture in pairs(pair) do if picture then ctx.pictures.release(picture) end end
-    end
-    eventPictures, nextEventAsset = {}, 1
-    fullHud, viewportHeight, resolutionAt = true, 1080, -1
+    fullHud = true
     supportedFormat, formatConfirmed = nil, false
     visible = false
     notice, pendingNotice, noticeInnings, noticeOver = nil, nil, nil, nil
@@ -150,16 +141,32 @@ end
 function M.onHook(name, hud, engine, match, a4, a5, a6, a7)
     if name == "hudPosition" then
         if object(hud) and object(hud.hintsViewModel) then
-            local active = supportedFormat == true and visible and fullHud and shown ~= nil and ctx.now() < shown.untilTime
-            local progress = 0
+            local now = ctx.now()
+            local active = supportedFormat == true and visible and fullHud and shown ~= nil and now < shown.untilTime
+            local progress, flash = 0, 0
             if active then
-                local now = ctx.now()
-                progress = math.max(0, math.min((now - shown.at) / 0.24, (shown.untilTime - now) / 0.30, 1))
+                local elapsed = now - shown.at
+                progress = math.max(0, math.min(elapsed / 0.24, (shown.untilTime - now) / 0.30, 1))
                 progress = progress * progress * (3 - 2 * progress)
+                flash = 0.34 * math.max(0, math.min(elapsed / 0.07, (0.19 - elapsed) / 0.12))
             end
-            ctx.ui.set(hud.hintsViewModel, "EcEventActive", active)
-            ctx.ui.set(hud.hintsViewModel, "EcBannerKind", active and shown.name or "")
-            ctx.ui.set(hud.hintsViewModel, "EcBannerWidth", stripWidth * progress)
+            local kind, width = active and shown.name or "", stripWidth * progress
+            if hud.hintsViewModel.EcEventActive ~= active then
+                ctx.ui.set(hud.hintsViewModel, "EcEventActive", active)
+            end
+            if hud.hintsViewModel.EcBannerKind ~= kind then
+                ctx.ui.set(hud.hintsViewModel, "EcBannerKind", kind)
+            end
+            if hud.hintsViewModel.EcBannerWidth ~= width then
+                ctx.ui.set(hud.hintsViewModel, "EcBannerWidth", width)
+            end
+            local artX = (width - stripWidth) * 0.5
+            if hud.hintsViewModel.EcBannerArtX ~= artX then
+                ctx.ui.set(hud.hintsViewModel, "EcBannerArtX", artX)
+            end
+            if hud.hintsViewModel.EcBannerFlash ~= flash then
+                ctx.ui.set(hud.hintsViewModel, "EcBannerFlash", flash)
+            end
             local offset = supportedFormat == true and visible and -verticalOffset() or 0
             if hud.hintsViewModel.EcHudOffset ~= offset then
                 ctx.ui.set(hud.hintsViewModel, "EcHudOffset", offset)
@@ -304,7 +311,7 @@ end
 -- arg4 must be preserved: the player lookup is native argument 6, not 5.
 function M.update(dt, hud, engine, party, match, arg4, matchSim, objects)
     resolveMode(hud, match)
-    if not supportedFormat or not engine then return end
+    if not supportedFormat then return end
     local vm = object(hud) and hud.viewModel
     if object(vm) and type(vm.isEnabled) == "boolean" then setVisible(vm.isEnabled) end
     if pendingNotice then
@@ -319,25 +326,6 @@ function M.update(dt, hud, engine, party, match, arg4, matchSim, objects)
         local ok, values = pcall(bowlingHudModes)
         if ok and object(values) and object(values[1]) then fullHud = hud.isCollapsed == values[1].value end
     end
-    if ctx.now() >= resolutionAt then
-        -- Same read-only calls as native pip_hud.lua. Copy numbers only.
-        local render = engine.getRenderInterface and engine:getRenderInterface()
-        if render then
-            local w, h = render:getScreenResolution()
-            if type(w) == "number" and type(h) == "number" and w > 0 and h > 0 then viewportHeight = 1920 * h / w end
-        end
-        resolutionAt = ctx.now() + 1
-    end
-    if nextEventAsset <= 12 then
-        local name = eventNames[math.floor((nextEventAsset - 1) / 2) + 1]
-        local side = nextEventAsset % 2 == 1 and "left" or "right"
-        local w, h, pixels = ctx.data.image(string.lower(name) .. "-" .. side .. ".png")
-        eventPictures[name] = eventPictures[name] or {}
-        if w then eventPictures[name][side] = ctx.pictures.fromPixels(engine, w, h, pixels) end
-        if not eventPictures[name][side] then ctx.log("HD event artwork unavailable: " .. name .. " " .. side) end
-        nextEventAsset = nextEventAsset + 1
-    end
-
 end
 
 local function show(name)
@@ -387,35 +375,6 @@ function M.onMoment(name, info)
             show(result)
         end
     end
-end
-
--- Working overlay curtain path: no dependency on native width/string bindings.
-function M.draw(canvas, dt)
-    if not supportedFormat or not visible or not fullHud or not shown then return end
-    local now = ctx.now()
-    if now >= shown.untilTime then return end
-    local progress = math.max(0, math.min((now - shown.at) / 0.24, (shown.untilTime - now) / 0.30, 1))
-    progress = progress * progress * (3 - 2 * progress)
-    if progress <= 0 then return end
-    local width, height, x = stripWidth, stripHeight, stripX
-    local y = viewportHeight - (60 + verticalOffset() + height)
-    local elapsed = now - shown.at
-    local flash = math.max(0, math.min(elapsed / 0.07, (0.19 - elapsed) / 0.12))
-    if flash > 0 then
-        canvas.box(x, y, width, height, { 0.94, 0.99, 0.97, 0.34 * flash })
-    end
-    local half = progress * 0.5
-    local pair = eventPictures[shown.name]
-    if pair and pair.left and pair.right and pair.left.state == "ready" and pair.right.state == "ready" then
-        local left = canvas.image(pair.left, x + width * (0.5 - half), y, width * half, height,
-            { crop = { 1 - progress, 0, 1, 1 } })
-        local right = canvas.image(pair.right, x + width * 0.5, y, width * half, height,
-            { crop = { 0, 0, progress, 1 } })
-        if left ~= false and right ~= false then return end
-    end
-    local labels = { four="FOUR", six="SIX", wicket="WICKET", noBall="NO BALL", wide="WIDE", freeHit="FREE HIT" }
-    canvas.box(x + width * (0.5 - half), y, width * progress, height, {0.78,0.8,0.8,1})
-    canvas.text(x, y + 23, labels[shown.name], {size="large",align="centre",width=width,colour={0.06,0.53,0.24,1}})
 end
 
 return M

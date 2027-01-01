@@ -75,15 +75,33 @@ check(all(any(binding in text for text in review_text) for binding in (
 )), 'the review row binds to both native team codes and the respective review counts')
 check(any('EcReviewNotice' in e.get('Binding','') for e in details.iter(P+'DataTrigger')),'a review notice takes over bowling details')
 check(any('EcMatchNotice' in e.get('Binding','') and e.get('Value')=='' for e in context.iter(P+'DataTrigger')),'an empty ordinary notice gives its row back')
-pixels=0
-for p in (r/'data').glob('*.png'):
- with Image.open(p) as image:
-  check(image.width<=512 and image.height<=512,p.name+' fits per-image SDK limits')
-  pixels+=image.width*image.height
-check(pixels==516096 and pixels<=524288,'HD event halves fit the total decoded-pixel budget')
-check(len(list((r/'data').glob('*.png')))==12,'only twelve HD event halves are packaged')
-check(all(Image.open(p).size==(448,96) for p in (r/'data').glob('*.png')),'each event has 896x96 effective resolution')
-check('Event curtains use the overlay renderer.' in (r/'game/mine/pascorehudcontrol.xaml').read_text(),'failed native vector curtain is removed')
+panels=next(e for e in code.iter(P+'Grid') if e.get(X+'Name')=='EcBatterPanels')
+curtain=next(e for e in panels if e.get(X+'Name')=='EcEventCurtain')
+check(panels.get('Width')=='714' and panels.get('Height')=='90','the curtain shares the score HUD batter-panel bounds')
+check(curtain.get('Grid.ColumnSpan')=='2' and curtain.get('ClipToBounds')=='True','the curtain clips to both batter columns')
+clip=next(e for e in curtain if e.get(X+'Name')=='EcCurtainClip')
+check('Tag.EcBannerWidth' in clip.get('Width','') and clip.get('HorizontalAlignment')=='Center','reveal is centred inside the score bar')
+art=clip.find(P+'Viewbox')
+check(art.get('Width')=='714' and 'Tag.EcBannerArtX' in art.get('Canvas.Left',''),'reveal slides the clip over fixed-width artwork')
+check(any('Tag.EcEventActive' in t.get('Binding','') for t in curtain.iter(P+'DataTrigger')),'native event visibility is bound to the score HUD')
+check({t.get('Value') for t in art.iter(P+'DataTrigger')}=={'four','six','wicket','noBall','wide','freeHit'},'all six original event labels have native paths')
+labels=art.find(P+'Canvas').findall(P+'Canvas')
+check(len(labels)==6,'each event switches its outline and green lettering together')
+for label in labels:
+ outline,face=label.findall(P+'Path')
+ event=next(label.iter(P+'DataTrigger')).get('Value')
+ check(outline.get('Data')==face.get('Data') and outline.get('StrokeThickness')=='5'
+       and outline.get('Stroke')=='White' and face.get('Stroke') is None and face.get('Fill')=='#11883D',
+       event+' has a solid green face drawn over its thin white outline')
+dot=next(e for e in template.iter(P+'Ellipse') if e.get(X+'Name')=='EcDot')
+check(dot.get('Width')==dot.get('Height')=='12' and dot.get('Fill')=='White'
+      and dot.get('UseLayoutRounding')=='False' and dot.get('HorizontalAlignment')=='Center'
+      and dot.get('VerticalAlignment')=='Center','dot ball uses a centred 12-unit white vector circle')
+check(len(list((r/'artwork').glob('*.png')))==12,'the original event PNG halves are preserved as reference artwork')
+check(all(Image.open(p).size==(448,96) for p in (r/'artwork').glob('*.png')),'each reference event retains its 896x96 source dimensions')
+check(not list((r/'data').glob('*.png')),'the native curtain packs no duplicate event textures')
+tile=next(e for e in template.iter(P+'Grid') if e.get('Width')=='43' and e.find(P+'Viewbox') is not None)
+check(tile.find(P+'Viewbox').get('StretchDirection')=='DownOnly','combined extras fit in one row without scaling up the font')
 ui=json.loads((r/'ui.json').read_text())
 for edit in ui['edits']:
  check(edit['file'] in ['views/hud/pascorehudcontrol.xaml','views/hud/hud.xaml'],'UI patch is confined to the approved HUD screens')

@@ -38,7 +38,7 @@ def logo(team):
 def event_svg(kind):
  image=Image.new('RGBA',(896,96))
  for i,side in enumerate(['left','right']):
-  with Image.open(r/'data'/f'{kind}-{side}.png') as part:image.paste(part,(448*i,0))
+  with Image.open(r/'artwork'/f'{kind}-{side}.png') as part:image.paste(part,(448*i,0))
  return f'<image width="714" height="90" preserveAspectRatio="none" href="{png(image)}"/>'
 def row(reverse=False,event=None):
  left,right=('SL','PAK') if reverse else ('PAK','SL')

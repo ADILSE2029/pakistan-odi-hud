@@ -90,7 +90,9 @@
         "EcBowlingReviews": "number",
         "EcEventActive": "bool",
         "EcBannerKind": "string",
-        "EcBannerWidth": "number"
+        "EcBannerWidth": "number",
+        "EcBannerArtX": "number",
+        "EcBannerFlash": "number"
       }
     }
   ]
