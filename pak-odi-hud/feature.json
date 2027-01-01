@@ -1,9 +1,9 @@
 {
   "id": "tri-series-score-hud",
-  "name": "Pakistan Tri-Series Broadcast HUD",
-  "version": "0.4.0",
+  "name": "Pakistan Home HUD",
+  "version": "0.5.5",
   "author": "ADILSE2029",
-  "description": "Portrait-free ODI broadcast HUD with rebalanced native score panels and 896x96 event artwork, animated centre-opening curtains, team framing and vertical adjustment. Offline test build.",
+  "description": "Pakistan broadcast HUD for offline ODI, T20 and Test. Brief match notices appear one at a time during selected overs. Includes delivery dots, bowling speed and HD event curtains. While bowling, press H or D-pad Down to cycle the score bar's mode.",
   "overlay": true,
   "overlayImages": true,
   "pictures": true,
@@ -19,9 +19,9 @@
     "verticalOffset": {
       "label": "HUD vertical offset",
       "min": -50,
-      "max": 400,
+      "max": 120,
       "step": 5,
-      "help": "0 is native position. Positive moves up, negative moves down."
+      "help": "0 uses native position. Positive moves the HUD up. While bowling, H or D-pad Down cycles the score bar's mode."
     }
   },
   "menu": "HUD Position"

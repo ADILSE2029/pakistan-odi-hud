@@ -1,210 +1,211 @@
 {
   "format": 1,
   "feature": "tri-series-score-hud",
-  "version": "0.4.0",
-  "source": "b6c52be9ff9712bfb18801033b052be7b68d9f50805cbcab4380cd1dbaab8ed2",
-  "summary": "Portrait-free ODI broadcast HUD v0.4.0 with native live-score bindings, original team framing and 896x96 event curtains. 14 behaviour tests, 10 lifecycle checks and47 structural checks pass locally. Latest v0.4.0 native-game visual confirmation remains pending; prior versions were tested in game by the author.",
+  "version": "0.5.5",
+  "source": "be12a0ddfeb56eb1facdbd73546af9d647848c24c65698823c3fd7032831ef91",
+  "summary": "Pakistan Home HUD 0.5.5 schedules one brief match notice at a time and centres the delivery row when it is idle. Automated checks cover 72 over transitions across ODI, T20 and Test.",
   "answers": [
     {
       "id": "sees",
       "question": "What does the player see or hear, and when?",
-      "answer": "In offline ODI-format matches, a compact full-width score strip with native team badges, team-colour geometric framing, two silver batter panels, bowler stats, delivery tiles and cycling match information. Animated FOUR, SIX, WICKET, NO BALL, WIDE and FREE HIT curtains cover the two batter panels temporarily. No player portraits and no audio.",
+      "answer": "Selected overs show a single 3.5-second match notice after two legal balls. Normal notices sit below the native delivery dots or speed. Reviews Remaining temporarily takes over the bowler panel.",
       "where": [
-        "feature.json:1",
-        "ui.json:1",
-        "src/feature.lua:229"
+        "feature.json:5",
+        "src/feature.lua:196",
+        "src/feature.lua:202",
+        "ui.json:7"
       ]
     },
     {
       "id": "play",
       "question": "Does it change anything in play (the ball, the players, the score, the AI)? If so, what, and when does it stop?",
-      "answer": "It changes presentation and the primary party member mainHUD visibility preference through ctx.game.set. It does not change the ball, player attributes, AI, score or match rules. Default offline scope; the SDK restores declared writes at reset/switch-off.",
+      "answer": "The HUD presents existing match data and events. The bowling shortcut uses the SDK to change the native HUD visibility setting. Extra Cover restores that write when it resets or switches off the feature or leaves an offline match.",
       "where": [
-        "src/feature.lua:76",
-        "src/feature.lua:92",
-        "hooks.json:1"
+        "src/feature.lua:109",
+        "src/feature.lua:126",
+        "hooks.json:59"
       ]
     },
     {
       "id": "keeps",
       "question": "What does it keep during a match or between matches, and what clears it?",
-      "answer": "Keeps own event names/timing/priority state, viewport numbers, pending toggle, format/visibility flags and at most twelve SDK-owned event pictures. reset releases pictures and clears the state. No store/files/network capability or persistent player data; engine, VM, party and other game objects are not retained.",
+      "answer": "Keeps plain match notice text and its expiry, the last checked innings and over, format and animation state, and up to twelve picture handles. Reset clears the state and releases the handles. The update callback borrows game objects only while reading them.",
       "where": [
-        "src/feature.lua:9",
-        "src/feature.lua:58",
-        "src/feature.lua:151"
+        "src/feature.lua:10",
+        "src/feature.lua:86",
+        "src/feature.lua:297"
       ]
     },
     {
       "id": "missing",
       "question": "What does it do when the game gives no value (nil), or something it uses is gone after a game update?",
-      "answer": "Unknown format waits for usable model/snapshot data. Nil match snapshots and absent view models are guarded. Unavailable image uploads log a message and the curtain falls back to a silver box and text. Hook anchors and literal XAML are checked against local game exports; a changed anchor requires an updated patch.",
+      "answer": "A notice is skipped when its snapshot values or native match data are unavailable. The native data read is protected. The shortcut tolerates a missing settings list, and the event renderer can fall back to a box and caption.",
       "where": [
-        "src/feature.lua:27",
-        "src/feature.lua:116",
-        "src/feature.lua:175",
-        "src/feature.lua:247"
+        "src/feature.lua:118",
+        "src/feature.lua:202",
+        "src/feature.lua:297",
+        "src/feature.lua:403"
       ]
     },
     {
       "id": "unsaid",
       "question": "What does it do that its description does not say?",
-      "answer": "The README documents bowling-only H/D-pad-down visibility cycling, six-second native delivery/match-info switching and the vertical slider. The short manifest description summarizes these as team framing and vertical adjustment; it does not spell out every control. Three compatibility event-state props remain published for tests/diagnostics but are not bound by the current template.",
+      "answer": "The listing describes the brief in-match notices and states the bowling shortcut. Reviews Remaining temporarily hides the bowler figures and delivery row. The README describes the timing and layout.",
       "where": [
-        "feature.json:1",
-        "src/feature.lua:72",
-        "src/feature.lua:129",
-        "src/feature.lua:128"
+        "feature.json:5",
+        "feature.json:24",
+        "src/feature.lua:202",
+        "ui.json:7"
       ]
     },
     {
       "id": "uses-writes",
       "question": "It uses writes: mainHUD. The review looks for this: every declared field: what it sets, on what, and that it goes through ctx.game.set (put back at reset) and no other way. What in the code shows it?",
-      "answer": "Only mainHUD on the primary party member settings object. On a released H/D-pad-down press while bowling, not paused or in tactics, cycle the three values from setting_data.ValueListMainHUDSettings. The only assignment is ctx.game.set(settings, \"mainHUD\", nextEntry.value); SDK reset restores it.",
+      "answer": "mainHUD is the sole declared game write. The bowling shortcut uses ctx.game.set to cycle the native score HUD modes while bowling outside pause and tactics. Notice data is read from the match.",
       "where": [
-        "src/feature.lua:76",
-        "src/feature.lua:92"
+        "hooks.json:59",
+        "src/feature.lua:109",
+        "src/feature.lua:126",
+        "src/feature.lua:243"
       ]
     },
     {
       "id": "uses-imports",
       "question": "It uses imports: app.settings.setting_data. The review looks for this: each game module it imports: what it calls there, and that nothing it calls writes files or runs programs. What in the code shows it?",
-      "answer": "Imports app.settings.setting_data only to read ValueListMainHUDSettings and its value fields for visibility cycling and identifying fullHUD. Calls no methods on that module and uses no file or program APIs.",
+      "answer": "Reads ValueListMainHUDSettings from app.settings.setting_data inside a protected lookup. The list provides the native HUD modes for the shortcut and identifies the full HUD state.",
       "where": [
-        "src/feature.lua:85",
-        "src/feature.lua:157",
-        "hooks.json:1"
+        "src/feature.lua:105",
+        "src/feature.lua:118",
+        "src/feature.lua:305"
       ]
     },
     {
       "id": "uses-moments",
       "question": "It uses moments: ball, ballDead, boundary, wicket, noBall, wide, innings, matchEnd. The review looks for this: what it does at each moment is plain to the player, and it copes with any value of info being nil (it gets plain values, never a game object, so it can keep none). What in the code shows it?",
-      "answer": "ball clears old state and checks optional freeHit snapshot; ballDead resolves a pending boundary/extra after a free hit. boundary chooses four/six from SDK plain info fields; wicket/noBall/wide select the named result. innings/matchEnd clear state. Wicket priority exceeds boundaries/extras; free-hit display lasts until ballDead. The SDK supplies the plain moment info table; no event/game object is kept.",
+      "answer": "The ball moment samples the current score, schedules the selected notice once per eligible over, and handles free hits. Ball-dead and scoring moments drive the existing curtains. Innings and match end clear visible notices and banners.",
       "where": [
-        "src/feature.lua:193",
-        "src/feature.lua:181"
+        "src/feature.lua:202",
+        "src/feature.lua:342",
+        "src/feature.lua:355"
       ]
     },
     {
       "id": "uses-overlay",
       "question": "It uses overlay. The review looks for this: stays small, readable and clear of the score bar, never covers the play, and keeps no canvas after draw(). What in the code shows it?",
-      "answer": "Draws only while offline ODI/full HUD is visible and an event is active. At most two images per frame, or one fallback box plus text, over the two existing batter panels at x506,width714,height90. Y follows viewport aspect ratio, bottom60 and clamped vertical offset. No canvas is kept.",
+      "answer": "A single 190 ms light wash and the event curtain are confined to the 714 by 90 batter panel. The renderer checks format and HUD visibility. FREE HIT expires within 1.5 seconds, including while the HUD is hidden.",
       "where": [
-        "src/feature.lua:229",
-        "src/feature.lua:236",
-        "src/feature.lua:165"
+        "src/feature.lua:330",
+        "src/feature.lua:380"
       ]
     },
     {
       "id": "uses-images",
       "question": "It uses overlayImages. The review looks for this: every picture it shows: the game's own UI textures by name, or pictures it made; nothing that passes for the game's own screens or adverts. What in the code shows it?",
-      "answer": "Twelve bundled original event-art halves, not external images or game advertising: six designs at effective896x96, two448x96 PNGs each. canvas.image uses only the feature-owned handles with normalized centre-opening crops. Native badges are normal existing LogoSm bindings, not bundled game PNGs.",
+      "answer": "Each event draws two cropped halves from original artwork. Missing pictures or a refused image draw fall back to a box and event text. No player images are used.",
       "where": [
-        "src/feature.lua:11",
-        "src/feature.lua:172",
-        "src/feature.lua:241",
-        "data/wicket-left.png",
-        "ui.json:1"
+        "src/feature.lua:397",
+        "src/feature.lua:403"
       ]
     },
     {
       "id": "uses-match",
       "question": "It uses ctx.match. The review looks for this: copes with any value of ctx.match.get() being nil (a game update can move one). What in the code shows it?",
-      "answer": "Reads optional ctx.match.get() solely for format maxOvers fallback and freeHit. Checks the snapshot and numeric maxOvers/boolean freeHit before use; no snapshot is retained.",
+      "answer": "The ball callback checks for an available snapshot, then validates innings, over, balls, runs and balls per over. Required rate needs a live target and positive time remaining in the innings. Match format falls back to the native HUD type once it is available.",
       "where": [
-        "src/feature.lua:40",
-        "src/feature.lua:200"
+        "src/feature.lua:62",
+        "src/feature.lua:202",
+        "src/feature.lua:348"
       ]
     },
     {
       "id": "uses-input",
       "question": "It uses input: h, dpad-down. The review looks for this: each key or button it names: what it does is plain to the player, and it does not get in the way of the game's own use of that button. What in the code shows it?",
-      "answer": "H and D-pad-down releases set one pending flag. update consumes it only while the primary player is bowling, the match is unpaused and the tactics menu is closed. Batting keeps the native toggle. No aiming/movement axes are read or changed. Possible mapping conflicts still need live confirmation.",
+      "answer": "The description and position help name H and D-pad Down. A release is queued for the next HUD update, where the code checks that the side is bowling and gameplay is unpaused and outside tactics.",
       "where": [
-        "src/feature.lua:72",
-        "src/feature.lua:76"
+        "feature.json:5",
+        "feature.json:24",
+        "src/feature.lua:101",
+        "src/feature.lua:109"
       ]
     },
     {
       "id": "uses-pad",
       "question": "It uses D-pad and sticks: dpad-down. The review looks for this: each D-pad direction, stick or trigger it reads: it does not fight the game's own use of it (the left stick moves players, the right stick aims shots and spin). What in the code shows it?",
-      "answer": "Only the D-pad-down release is observed, sharing the guarded bowling HUD-visibility toggle. No stick/trigger input or input suppression. Controller-mapping conflicts have not been fully tested in the latest build.",
+      "answer": "D-pad Down is only read on release for score HUD mode while bowling. It is ignored by this feature when batting, paused or in the tactics menu. No game input is consumed.",
       "where": [
-        "src/feature.lua:72",
-        "src/feature.lua:76"
+        "src/feature.lua:101",
+        "src/feature.lua:109"
       ]
     },
     {
       "id": "uses-ui",
-      "question": "It uses ui.json: 3 UI edit(s) in views/hud/pascorehudcontrol.xaml, views/hud/hud.xaml. The review looks for this: read every UI edit's text: it only changes how a screen looks, shows no game data it should not, and keeps the screen readable. What in the code shows it?",
-      "answer": "Three literal edits confined to views/hud/pascorehudcontrol.xaml and views/hud/hud.xaml: add a custom ODI template, select it only for native ODI HUDType, and bridge existing EmoteHintsDC plus vertical transform. Retains native score/batter/bowler/super-over/match-info and visual-state bindings. This intentionally replaces the score HUD presentation; it does not add menu/auth/payment screens or reveal hidden gameplay data.",
+      "question": "It uses ui.json: 4 UI edit(s) in views/hud/pascorehudcontrol.xaml, views/hud/hud.xaml. The review looks for this: read every UI edit's text: it only changes how a screen looks, shows no game data it should not, and keeps the screen readable. What in the code shows it?",
+      "answer": "A single match notice goes below the existing delivery row. When the notice row is empty, the delivery row centres beneath the bowler figures. Reviews use a separate view in the bowler panel, while the native delivery controls continue to select speed or dots.",
       "where": [
-        "ui.json:1"
+        "ui.json:7"
       ]
     },
     {
       "id": "uses-props",
-      "question": "It uses props: EcHudOffset, EcInfoMode, EcEventActive, EcBannerKind, EcBannerWidth on NVMEmoteHints. The review looks for this: what it puts in each property is short and plain, and its UI edits use them sensibly. What in the code shows it?",
-      "answer": "EcHudOffset is a clamped negative slider value or0; EcInfoMode is0/1 every6seconds. Those bind native HUD positioning and info selection. EcEventActive(bool), EcBannerKind(short fixed event name) and EcBannerWidth(0..714) are compatibility event-state fields still published and tested, without current XAML consumers. No image props or arbitrary strings remain.",
+      "question": "It uses props: EcHudOffset, EcMatchNotice, EcReviewNotice, EcEventActive, EcBannerKind, EcBannerWidth on NVMEmoteHints. The review looks for this: what it puts in each property is short and plain, and its UI edits use them sensibly. What in the code shows it?",
+      "answer": "EcMatchNotice holds the current notice as a short string. EcReviewNotice selects the full bowler panel for reviews. EcHudOffset carries the clamped translation. The remaining properties carry transient event render state.",
       "where": [
-        "src/feature.lua:117",
-        "hooks.json:1",
-        "ui.json:1"
+        "src/feature.lua:150",
+        "ui.json:7"
       ]
     },
     {
       "id": "uses-pictures",
       "question": "It uses ctx.pictures. The review looks for this: what it renders or reads back, that it frees what it makes, and that nothing it reads back leaves the game. What in the code shows it?",
-      "answer": "Only creates pictures from its own bundled event PNG RGBA using the engine argument during update, one upload per update, and stores handles. No native scene/texture readback, player photos or retained engine. reset releases every handle; SDK also frees them at reset/switch-off.",
+      "answer": "Uploads only the pack's own event PNG halves through ctx.pictures.fromPixels. At most one half is prepared per update and at most 12 are kept. Reset releases the handles.",
       "where": [
-        "src/feature.lua:58",
-        "src/feature.lua:172",
-        "src/feature.lua:174"
+        "src/feature.lua:86",
+        "src/feature.lua:318"
       ]
     },
     {
       "id": "uses-controls",
       "question": "It uses controls: verticalOffset. The review looks for this: the code is safe at every value a control allows. What in the code shows it?",
-      "answer": "verticalOffset is read on use with tonumber/default0 and clamped -50..400. The same helper drives the native transform and event Y. At the extremes the strip moves within the supported display range; tests cover the control range.",
+      "answer": "HUD vertical offset defaults to zero and allows -50 to +120 layout units in steps of five. Lua also clamps the value. The position binding and event geometry use the same clamped value.",
       "where": [
-        "src/feature.lua:53",
-        "src/feature.lua:130",
-        "src/feature.lua:237"
+        "feature.json:19",
+        "src/feature.lua:81",
+        "src/feature.lua:388"
       ]
     },
     {
       "id": "uses-menu",
       "question": "It uses menu: a \"HUD Position\" page in the pause menu with its controls. The review looks for this: onSettings copes with a change at any moment of a match, not only between matches. What in the code shows it?",
-      "answer": "SDK supplies the HUD Position pause-menu slider. Runtime reads ctx.settings.verticalOffset whenever it publishes position or draws, so a mid-match menu change applies without caching settings at setup. No custom menu game code is called.",
+      "answer": "The HUD Position pause-menu page exposes vertical offset and documents the bowling shortcut. Applied offset, event position and the pause-menu setting stay in sync through live reads.",
       "where": [
-        "feature.json:1",
-        "src/feature.lua:53",
-        "src/feature.lua:130"
+        "feature.json:24",
+        "feature.json:27",
+        "src/feature.lua:163",
+        "src/feature.lua:388"
       ]
     },
     {
       "id": "uses-data",
       "question": "It uses data/: four-left.png, four-right.png, freehit-left.png, freehit-right.png, noball-left.png, noball-right.png, six-left.png, six-right.png, wicket-left.png, wicket-right.png, wide-left.png, wide-right.png. The review looks for this: read every data file: no game content, nothing personal. What in the code shows it?",
-      "answer": "Exactly twelve448x96 PNGs generated from original silver/green vector lettering and geometric background by build-event-hd.ps1. No original game photos/databases, personal data, audio or hidden payloads. Total516096 decoded pixels, under524288. game/,dist/,preview/ are ignored.",
+      "answer": "The pack ships six original event banners as twelve 448 by 96 PNG halves, with no player portraits or game files. The structural check verifies dimensions and the combined decoded pixel budget.",
       "where": [
-        "data/wicket-left.png",
-        "feature.json:1"
+        "src/feature.lua:12"
       ]
     }
   ],
   "unsure": [
     {
-      "text": "The author has not yet confirmed the final portrait-free v0.4.0 layout, native font clipping or HD split-curtain appearance in a live match. Static layout and SDK event previews passed. Earlier HUD versions have actual user screenshots.",
+      "text": "Timing and layout checks passed locally. The updated runtime layout and live match notices still need verification in Cricket 26.",
       "where": [
-        "feature.json:1"
+        "ui.json:7",
+        "src/feature.lua:202",
+        "src/feature.lua:243"
       ]
     },
     {
-      "text": "H/D-pad-down visibility cycling and the overlay coordinate assumptions need final live confirmation across controller mappings and16:9/16:10 screens. SDK tests exercise native settings values and16:10 coordinates, but do not prove the game renderer/input mapping.",
+      "text": "Tests cover zero translation when the HUD hides. Offset restoration after an abrupt mid-match feature stop is unverified.",
       "where": [
-        "src/feature.lua:72",
-        "src/feature.lua:165",
-        "src/feature.lua:229"
+        "src/feature.lua:163"
       ]
     }
   ]

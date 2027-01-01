@@ -38,3 +38,31 @@ User screenshot confirms portrait lookup and image publication work, but edges s
 User explicitly requests removal of all player PNGs and position adjustment, with HD event animation artwork. Archive the portrait modules, photos and tests locally under ignored game/suspended-portraits-0.3.3. No player image controls or image props remain. Compact root/template height from 140 to90, move batter name margins to38/6 and scores to38/42, move bowler stats to24 and expand their width to430. Keep the existing section boundaries506/357/357/700 so native timing, score bindings and curtain geometry remain aligned.
 Draw each event directly at896x96 using vector lettering (not enlarged old bitmaps), split into448x96 halves. Twelve PNGs total516096 pixels. Preserve the established centre-opening crop animation, hold/close timing, visibility, free-hit, slider and input behaviour. Same feature ID, version0.4.0.
 
+# Version 0.4.1 test build
+
+The bowling strip follows the game's delivery dots and speed display. The timed match-info rotation has been removed. H or D-pad Down cycles the native HUD modes while bowling in an offline ODI. The shortcut leaves the mode alone if the settings list is unavailable. The position slider ranges from -50 to +120 layout units and clears the translation when the HUD hides. FREE HIT displays for up to 1.5 seconds. A scoring banner can still follow at ball dead.
+
+## Version 0.5.0
+
+Pakistan Home HUD shares the existing strip, artwork and controls across ODI, T20 and Test. The game's match info and active display mode supply context above the T20 and Test batter panels. The curtain stays on the main strip, and innings changes clear any active event banner. The existing feature ID allows the pack to replace the Tri-Series release.
+
+## Version 0.5.1
+
+The native run rate, target and lead or deficit use a 26-unit footer inside the 90-unit strip in all three formats. The bowler's delivery dots and speed keep their own controls. The free-hit reminder uses the footer and expires while the HUD is hidden. The bowling shortcut and the slider range are documented in the manifest and README.
+
+## Version 0.5.2
+
+Run rate, targets and leads or deficits now sit below the bowler's figures, following the supplied broadcast reference. Delivery dots and bowling speed have their own row. Both batter cards fill the height of the strip. FREE HIT again uses the full batter curtain and still expires after 1.5 seconds, including time spent with the HUD hidden.
+
+## Version 0.5.3
+
+The bowler's figures, delivery information and match context have separate rows in that order. Native Reviews Remaining switches the panel to a two-line layout until the game exits that mode. Current and required run rates use a 3.5-second window at initial HUD display, innings changes and over changes. A 190 ms wash over the batter cards accompanies the opening curtain, based on the PCB wicket reveal at 11:20–11:21. FREE HIT still expires after 1.5 seconds.
+
+## Version 0.5.4
+
+Bind the notice directly to the native match-info items. Arm the run-rate window at the over break and begin it at the next ball, when the score model queues the rate. If the ball begins while the HUD is hidden, start the window when the HUD returns. The context row sizes to visible content and gives its space back to delivery dots or speed when collapsed.
+
+## Version 0.5.5
+
+Publish a single line on the third legal delivery setup of a scheduled over, with one notice per over and no idle cycling. The first innings opens with a pitch notice. Subsequent slots show current run rate, reviews remaining, weather, or the chase or Test situation. Reviews use the full bowler panel. Each notice expires after 3.5 seconds, and the delivery row centres in its available space. The game's delivery mode still selects dots or speed.
+

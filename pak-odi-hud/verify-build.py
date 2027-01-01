@@ -12,11 +12,13 @@ def check(ok,label):
  assert ok,label
  checks+=1;print('ok ',label)
 
-check(len(list(template.iter(P+'DataTemplate')))>=13,'complete custom template and delivery resources are actually injected')
+delivery_types={'paNVMEmptyBall','paNVMStubBall','paNVMBallWicket','paNVMBallNumber','paNVMBallText','paNVMBallNumberWithText'}
+check(all(any(e.get('DataType')==f'{{x:Type ViewModels:{kind}}}' for e in template.iter(P+'DataTemplate'))
+          for kind in delivery_types),'all six native delivery templates are injected')
 keys={e.get(X+'Key') for e in template.iter() if e.get(X+'Key')}
 refs=set(re.findall(r'\{StaticResource (Ec\w+)\}',ET.tostring(template,encoding='unicode')))
 check(refs<=keys,'every custom StaticResource resolves within the template')
-for field in ['FirstBatter','SecondBatter','BattingTeam.ScoreData.Runs','BattingTeam.ScoreData.Wicket','BowlingTeam','OverDeliveryProgress.Balls','SuperOverRunsScored','SuperOverWicketsTaken','MatchInfo','VisualState']:
+for field in ['FirstBatter','SecondBatter','BattingTeam.ScoreData.Runs','BattingTeam.ScoreData.Wicket','BowlingTeam','OverDeliveryProgress.Balls','SuperOverRunsScored','SuperOverWicketsTaken','VisualState']:
  check(field in ET.tostring(template,encoding='unicode'),'native live binding retained: '+field)
 art=next(e for e in template.iter(P+'DataTemplate') if e.get(X+'Key')=='EcTeamArt')
 for alias,base in [('PAK','#00411B'),('SL','#023FAA')]:
@@ -35,10 +37,39 @@ check(24+250+110+70==454 and 454<700-129-92,'expanded bowler stats stop before t
 check(not any('Portrait' in e.get('Source','') for e in template.iter(P+'Image')),'all player photo controls are removed')
 check('M12,140 C16,105' not in ET.tostring(template,encoding='unicode'),'placeholder bodies are removed from all three portrait slots')
 check(not any(e.get('Width')=='42' and e.get('Height')=='51' for e in template.iter(P+'Ellipse')),'placeholder heads cannot show behind loaded or missing photos')
-check('Tag="{Binding DataContext.EmoteHintsDC, ElementName=RootGrid}"' in (r/'game/mine/hud.xaml').read_text(),'host retains the slider and match-info bridge')
+check('Tag="{Binding DataContext.EmoteHintsDC, ElementName=RootGrid}"' in (r/'game/mine/hud.xaml').read_text(),'host retains the slider bridge')
 check(not any('Portrait' in k for k in json.loads((r/'hooks.json').read_text())['props'][0]['add']),'all portrait view-model props are removed')
 check(not list((r/'src').glob('*portrait*')),'no portrait code is packaged')
-check('Margin="38,6,16,0"' in (r/'layout.xaml').read_text(),'batters use the former portrait space')
+batter=next(e for e in template.iter(P+'DataTemplate') if e.get(X+'Key')=='EcBatter')
+check(batter.find(P+'Grid').get('Height')=='90','batter cards fill the full height of the strip')
+check('EcInfoMode' not in ET.tostring(template,encoding='unicode'),'no timed bowling-strip switch')
+check(all(binding in ET.tostring(template,encoding='unicode') for binding in ['DeliveryAreaMode','OverDeliveryProgress.Balls','paBowlingSpeedControl']),'native delivery dots and bowling speed remain bound')
+style=next(e for e in root.iter(P+'Style') if e.get('TargetType')=='HUD:paScoreHUDControl')
+format_setters={}
+for trigger in style.findall(f"./{P}Style.Triggers/{P}DataTrigger"):
+ binding=trigger.get('Binding')
+ if binding!='{Binding HUDType}': continue
+ fmt=trigger.get('Value').split('.')[-1].rstrip('}')
+ check(fmt not in format_setters,f'{fmt} has a single score template selector')
+ format_setters[fmt]=next(e.get('Value') for e in trigger.findall(P+'Setter') if e.get('Property')=='Template')
+for fmt in ('ODI','T20','Test'):
+ check(format_setters[fmt]=='{StaticResource EcCT2025Template}',f'{fmt} selects the Pakistan Home HUD')
+for fmt in ('Hundred','Big9s'):
+ check(format_setters[fmt]==f'{{StaticResource {fmt}Template}}',f'{fmt} keeps its native template')
+context=next(e for e in template.iter(P+'TextBlock') if e.get(X+'Name')=='EcMatchContext')
+bowler=next(e for e in code.iter(P+'Grid') if e.get(X+'Name')=='EcBowlerStats')
+check(context in list(bowler) and context.get('Grid.Row')=='2','the single notice is below delivery data')
+check('Tag.EcMatchNotice' in context.get('Text'),'one scheduled notice is bound directly as text')
+check(not any('MatchInfoAreaMode' in v for e in bowler.iter() for v in e.attrib.values()),'the native notice carousel is not rendered')
+rows=bowler.findall(f'./{P}Grid.RowDefinitions/{P}RowDefinition')
+check([row.get('Height') for row in rows]==['34','*','Auto'],'the delivery row expands when match context is empty')
+details=next(e for e in bowler if e.get(X+'Name')=='EcBowlingDetails')
+delivery=next(e for e in details if 'DeliveryAreaMode' in e.get('SelectedIndex',''))
+check(delivery.get('Grid.Row')=='1' and delivery.get('VerticalAlignment')=='Center','delivery data is centred beneath the figures')
+review=next(e for e in bowler if e.get(X+'Name')=='EcReviewContext')
+check(review.get('Grid.RowSpan')=='3','a review notice can use the whole bowler panel')
+check(any('EcReviewNotice' in e.get('Binding','') for e in details.iter(P+'DataTrigger')),'a review notice takes over bowling details')
+check(any('EcMatchNotice' in e.get('Binding','') and e.get('Value')=='' for e in context.iter(P+'DataTrigger')),'an empty ordinary notice gives its row back')
 pixels=0
 for p in (r/'data').glob('*.png'):
  with Image.open(p) as image:

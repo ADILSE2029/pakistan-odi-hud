@@ -84,7 +84,8 @@
       "class": "NVMEmoteHints",
       "add": {
         "EcHudOffset": "number",
-        "EcInfoMode": "int",
+        "EcMatchNotice": "string",
+        "EcReviewNotice": "bool",
         "EcEventActive": "bool",
         "EcBannerKind": "string",
         "EcBannerWidth": "number"
