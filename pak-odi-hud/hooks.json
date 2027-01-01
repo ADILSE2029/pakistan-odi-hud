@@ -86,6 +86,8 @@
         "EcHudOffset": "number",
         "EcMatchNotice": "string",
         "EcReviewNotice": "bool",
+        "EcBattingReviews": "number",
+        "EcBowlingReviews": "number",
         "EcEventActive": "bool",
         "EcBannerKind": "string",
         "EcBannerWidth": "number"

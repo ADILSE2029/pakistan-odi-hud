@@ -66,3 +66,7 @@ Bind the notice directly to the native match-info items. Arm the run-rate window
 
 Publish a single line on the third legal delivery setup of a scheduled over, with one notice per over and no idle cycling. The first innings opens with a pitch notice. Subsequent slots show current run rate, reviews remaining, weather, or the chase or Test situation. Reviews use the full bowler panel. Each notice expires after 3.5 seconds, and the delivery row centres in its available space. The game's delivery mode still selects dots or speed.
 
+
+## Version 0.5.6
+
+The review panel uses the same batting and bowling team abbreviations as the score strip. The two review counts remain associated with their own sides when the innings changes.

@@ -167,7 +167,15 @@ function M.onHook(name, hud, engine, match, a4, a5, a6, a7)
             local current = supportedFormat == true and visible and fullHud
                 and notice and ctx.now() < notice.untilTime and notice
             local text = current and current.text or ""
-            local review = current and current.review or false
+            local review = current and current.battingReviews ~= nil or false
+            if review then
+                if hud.hintsViewModel.EcBattingReviews ~= current.battingReviews then
+                    ctx.ui.set(hud.hintsViewModel, "EcBattingReviews", current.battingReviews)
+                end
+                if hud.hintsViewModel.EcBowlingReviews ~= current.bowlingReviews then
+                    ctx.ui.set(hud.hintsViewModel, "EcBowlingReviews", current.bowlingReviews)
+                end
+            end
             if hud.hintsViewModel.EcMatchNotice ~= text then
                 ctx.ui.set(hud.hintsViewModel, "EcMatchNotice", text)
             end
@@ -193,9 +201,14 @@ local function numberIn(value, low, high)
     return type(value) == "number" and value >= low and value <= high
 end
 
-local function showNotice(text, review)
+local function showNotice(text, battingReviews, bowlingReviews)
     if type(text) == "string" and text ~= "" then
-        notice = { text = text, review = review == true, untilTime = ctx.now() + noticeDuration }
+        notice = {
+            text = text,
+            battingReviews = battingReviews,
+            bowlingReviews = bowlingReviews,
+            untilTime = ctx.now() + noticeDuration
+        }
     end
 end
 
@@ -283,7 +296,7 @@ local function readGameNotice(request, match, matchSim)
     local battingLost = innings:getUnsuccessfulChallenges(sides.battingSide)
     local bowlingLost = innings:getUnsuccessfulChallenges(sides.fieldingSide)
     if numberIn(battingLost, 0, limit) and numberIn(bowlingLost, 0, limit) then
-        return string.format("REVIEWS REMAINING   BAT %d  /  BOWL %d", limit - battingLost, limit - bowlingLost)
+        return "REVIEWS REMAINING", limit - battingLost, limit - bowlingLost
     end
 end
 
@@ -297,8 +310,8 @@ function M.update(dt, hud, engine, party, match, arg4, matchSim, objects)
     if pendingNotice then
         local request = pendingNotice
         pendingNotice = nil
-        local ok, text = pcall(readGameNotice, request, match, matchSim)
-        if ok then showNotice(text, request.kind == "review") end
+        local ok, text, battingReviews, bowlingReviews = pcall(readGameNotice, request, match, matchSim)
+        if ok then showNotice(text, battingReviews, bowlingReviews) end
     end
     toggleBowlingHud(hud, party, match)
     -- Native update assigns isCollapsed from this exact settings list.

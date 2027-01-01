@@ -1,9 +1,9 @@
 {
   "format": 1,
   "feature": "tri-series-score-hud",
-  "version": "0.5.5",
-  "source": "be12a0ddfeb56eb1facdbd73546af9d647848c24c65698823c3fd7032831ef91",
-  "summary": "Pakistan Home HUD 0.5.5 schedules one brief match notice at a time and centres the delivery row when it is idle. Automated checks cover 72 over transitions across ODI, T20 and Test.",
+  "version": "0.5.6",
+  "source": "9f9e9751c385a8c25355e7fe8d650d0136bfb02253575eb630ee72ee314d1980",
+  "summary": "Pakistan Home HUD 0.5.6 labels review counts with the batting and bowling teams' native short names. Tests cover the two counts when teams swap innings.",
   "answers": [
     {
       "id": "sees",
@@ -12,7 +12,7 @@
       "where": [
         "feature.json:5",
         "src/feature.lua:196",
-        "src/feature.lua:202",
+        "src/feature.lua:215",
         "ui.json:7"
       ]
     },
@@ -33,7 +33,7 @@
       "where": [
         "src/feature.lua:10",
         "src/feature.lua:86",
-        "src/feature.lua:297"
+        "src/feature.lua:310"
       ]
     },
     {
@@ -42,9 +42,9 @@
       "answer": "A notice is skipped when its snapshot values or native match data are unavailable. The native data read is protected. The shortcut tolerates a missing settings list, and the event renderer can fall back to a box and caption.",
       "where": [
         "src/feature.lua:118",
-        "src/feature.lua:202",
-        "src/feature.lua:297",
-        "src/feature.lua:403"
+        "src/feature.lua:215",
+        "src/feature.lua:310",
+        "src/feature.lua:416"
       ]
     },
     {
@@ -54,7 +54,7 @@
       "where": [
         "feature.json:5",
         "feature.json:24",
-        "src/feature.lua:202",
+        "src/feature.lua:215",
         "ui.json:7"
       ]
     },
@@ -66,7 +66,7 @@
         "hooks.json:59",
         "src/feature.lua:109",
         "src/feature.lua:126",
-        "src/feature.lua:243"
+        "src/feature.lua:256"
       ]
     },
     {
@@ -76,7 +76,7 @@
       "where": [
         "src/feature.lua:105",
         "src/feature.lua:118",
-        "src/feature.lua:305"
+        "src/feature.lua:318"
       ]
     },
     {
@@ -84,9 +84,9 @@
       "question": "It uses moments: ball, ballDead, boundary, wicket, noBall, wide, innings, matchEnd. The review looks for this: what it does at each moment is plain to the player, and it copes with any value of info being nil (it gets plain values, never a game object, so it can keep none). What in the code shows it?",
       "answer": "The ball moment samples the current score, schedules the selected notice once per eligible over, and handles free hits. Ball-dead and scoring moments drive the existing curtains. Innings and match end clear visible notices and banners.",
       "where": [
-        "src/feature.lua:202",
-        "src/feature.lua:342",
-        "src/feature.lua:355"
+        "src/feature.lua:215",
+        "src/feature.lua:355",
+        "src/feature.lua:368"
       ]
     },
     {
@@ -94,8 +94,8 @@
       "question": "It uses overlay. The review looks for this: stays small, readable and clear of the score bar, never covers the play, and keeps no canvas after draw(). What in the code shows it?",
       "answer": "A single 190 ms light wash and the event curtain are confined to the 714 by 90 batter panel. The renderer checks format and HUD visibility. FREE HIT expires within 1.5 seconds, including while the HUD is hidden.",
       "where": [
-        "src/feature.lua:330",
-        "src/feature.lua:380"
+        "src/feature.lua:343",
+        "src/feature.lua:393"
       ]
     },
     {
@@ -103,8 +103,8 @@
       "question": "It uses overlayImages. The review looks for this: every picture it shows: the game's own UI textures by name, or pictures it made; nothing that passes for the game's own screens or adverts. What in the code shows it?",
       "answer": "Each event draws two cropped halves from original artwork. Missing pictures or a refused image draw fall back to a box and event text. No player images are used.",
       "where": [
-        "src/feature.lua:397",
-        "src/feature.lua:403"
+        "src/feature.lua:410",
+        "src/feature.lua:416"
       ]
     },
     {
@@ -113,8 +113,8 @@
       "answer": "The ball callback checks for an available snapshot, then validates innings, over, balls, runs and balls per over. Required rate needs a live target and positive time remaining in the innings. Match format falls back to the native HUD type once it is available.",
       "where": [
         "src/feature.lua:62",
-        "src/feature.lua:202",
-        "src/feature.lua:348"
+        "src/feature.lua:215",
+        "src/feature.lua:361"
       ]
     },
     {
@@ -147,10 +147,11 @@
     },
     {
       "id": "uses-props",
-      "question": "It uses props: EcHudOffset, EcMatchNotice, EcReviewNotice, EcEventActive, EcBannerKind, EcBannerWidth on NVMEmoteHints. The review looks for this: what it puts in each property is short and plain, and its UI edits use them sensibly. What in the code shows it?",
-      "answer": "EcMatchNotice holds the current notice as a short string. EcReviewNotice selects the full bowler panel for reviews. EcHudOffset carries the clamped translation. The remaining properties carry transient event render state.",
+      "question": "It uses props: EcHudOffset, EcMatchNotice, EcReviewNotice, EcBattingReviews, EcBowlingReviews, EcEventActive, EcBannerKind, EcBannerWidth on NVMEmoteHints. The review looks for this: what it puts in each property is short and plain, and its UI edits use them sensibly. What in the code shows it?",
+      "answer": "EcMatchNotice holds a short notice string. EcReviewNotice selects the full bowler panel. EcBattingReviews and EcBowlingReviews carry counts beside the native short names. EcHudOffset carries the clamped translation. Other properties carry transient event render state.",
       "where": [
         "src/feature.lua:150",
+        "src/feature.lua:167",
         "ui.json:7"
       ]
     },
@@ -160,7 +161,7 @@
       "answer": "Uploads only the pack's own event PNG halves through ctx.pictures.fromPixels. At most one half is prepared per update and at most 12 are kept. Reset releases the handles.",
       "where": [
         "src/feature.lua:86",
-        "src/feature.lua:318"
+        "src/feature.lua:331"
       ]
     },
     {
@@ -170,7 +171,7 @@
       "where": [
         "feature.json:19",
         "src/feature.lua:81",
-        "src/feature.lua:388"
+        "src/feature.lua:401"
       ]
     },
     {
@@ -181,7 +182,7 @@
         "feature.json:24",
         "feature.json:27",
         "src/feature.lua:163",
-        "src/feature.lua:388"
+        "src/feature.lua:401"
       ]
     },
     {
@@ -198,8 +199,8 @@
       "text": "Timing and layout checks passed locally. The updated runtime layout and live match notices still need verification in Cricket 26.",
       "where": [
         "ui.json:7",
-        "src/feature.lua:202",
-        "src/feature.lua:243"
+        "src/feature.lua:215",
+        "src/feature.lua:256"
       ]
     },
     {

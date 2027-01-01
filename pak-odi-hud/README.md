@@ -1,13 +1,13 @@
-# Pakistan Home HUD 0.5.5
+# Pakistan Home HUD 0.5.6
 
 A portrait-free broadcast HUD for offline ODI, T20 and Test matches. The notice appears after two legal balls in selected overs and expires after 3.5 seconds. The delivery row sits midway beneath the bowler's figures, with a line below it for match information when available. A reviews notice temporarily uses the full bowler panel.
 
-Notices begin after two legal balls of selected overs. Pitch appears in the opening over of the match. Current run rate appears in overs 2, 6, 10 and so on. Reviews use overs 3, 13, 23 and so on. Weather uses overs 4, 12, 20 and so on. Chase or Test situation notices use overs 5, 9, 13 and so on when applicable. If slots overlap, the review or weather notice takes that over. The HUD skips notices whose match data is unavailable.
+Notices begin after two legal balls of selected overs. Pitch appears in the opening over of the match. Current run rate appears in overs 2, 6, 10 and so on. Reviews use overs 3, 13, 23 and so on, and show the current team abbreviations beside the counts. Weather uses overs 4, 12, 20 and so on. Chase or Test situation notices use overs 5, 9, 13 and so on when applicable. If slots overlap, the review or weather notice takes that over. The HUD skips notices whose match data is unavailable.
 
 ## Install and test
 
 1. Close Cricket 26 and disable other score HUD replacements.
-2. Import `dist/tri-series-score-hud-0.5.5.c26pack` in Extra Cover developer mode. It uses the existing feature ID to upgrade the Tri-Series HUD in place.
+2. Import `dist/tri-series-score-hud-0.5.6.c26pack` in Extra Cover developer mode. It uses the existing feature ID to upgrade the Tri-Series HUD in place.
 3. Enable it, restart the game and load an offline ODI, T20 or Test.
 4. Check batter names, runs/balls, bowler figures/overs, team ends and the native delivery dots and speed display. Test FOUR, SIX, WICKET, NO BALL, WIDE and FREE HIT curtains.
 5. The vertical-position slider and bowling HUD toggle remain available. Disable the mod to restore the native interface.

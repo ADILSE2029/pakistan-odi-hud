@@ -68,6 +68,11 @@ delivery=next(e for e in details if 'DeliveryAreaMode' in e.get('SelectedIndex',
 check(delivery.get('Grid.Row')=='1' and delivery.get('VerticalAlignment')=='Center','delivery data is centred beneath the figures')
 review=next(e for e in bowler if e.get(X+'Name')=='EcReviewContext')
 check(review.get('Grid.RowSpan')=='3','a review notice can use the whole bowler panel')
+review_text = [e.get('Text', '') for e in review.iter(P+'TextBlock')]
+check(all(any(binding in text for text in review_text) for binding in (
+    'BattingTeam.ShortName', 'Tag.EcBattingReviews',
+    'BowlingTeam.ShortName', 'Tag.EcBowlingReviews'
+)), 'the review row binds to both native team codes and the respective review counts')
 check(any('EcReviewNotice' in e.get('Binding','') for e in details.iter(P+'DataTrigger')),'a review notice takes over bowling details')
 check(any('EcMatchNotice' in e.get('Binding','') and e.get('Value')=='' for e in context.iter(P+'DataTrigger')),'an empty ordinary notice gives its row back')
 pixels=0

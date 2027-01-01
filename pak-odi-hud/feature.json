@@ -1,7 +1,7 @@
 {
   "id": "tri-series-score-hud",
   "name": "Pakistan Home HUD",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "author": "ADILSE2029",
   "description": "Pakistan broadcast HUD for offline ODI, T20 and Test. Brief match notices appear one at a time during selected overs. Includes delivery dots, bowling speed and HD event curtains. While bowling, press H or D-pad Down to cycle the score bar's mode.",
   "overlay": true,

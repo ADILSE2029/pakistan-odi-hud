@@ -91,10 +91,15 @@
          </Style>
      </TextBlock.Style>
  </TextBlock>
- <TextBlock x:Name="EcReviewContext" Grid.RowSpan="3" Text="{Binding Tag.EcMatchNotice, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=''}" FontSize="22"
-            Foreground="White" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
-     <TextBlock.Style>
+ <StackPanel x:Name="EcReviewContext" Grid.RowSpan="3" Orientation="Horizontal" VerticalAlignment="Center">
+     <StackPanel.Resources>
          <Style TargetType="TextBlock" BasedOn="{StaticResource EcCTText}">
+             <Setter Property="FontSize" Value="22"/>
+             <Setter Property="Foreground" Value="White"/>
+         </Style>
+     </StackPanel.Resources>
+     <StackPanel.Style>
+         <Style TargetType="StackPanel">
              <Setter Property="Visibility" Value="Collapsed"/>
              <Style.Triggers>
                  <DataTrigger Binding="{Binding Tag.EcReviewNotice, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}" Value="True">
@@ -102,8 +107,14 @@
                  </DataTrigger>
              </Style.Triggers>
          </Style>
-     </TextBlock.Style>
- </TextBlock>
+     </StackPanel.Style>
+     <TextBlock Text="{Binding Tag.EcMatchNotice, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,0,12,0"/>
+     <TextBlock Text="{Binding BattingTeam.ShortName, Converter={StaticResource UppercaseConverter}}" MaxWidth="76" TextTrimming="CharacterEllipsis" Margin="0,0,4,0"/>
+     <TextBlock Text="{Binding Tag.EcBattingReviews, RelativeSource={RelativeSource TemplatedParent}}"/>
+     <TextBlock Text="/" Margin="8,0"/>
+     <TextBlock Text="{Binding BowlingTeam.ShortName, Converter={StaticResource UppercaseConverter}}" MaxWidth="76" TextTrimming="CharacterEllipsis" Margin="0,0,4,0"/>
+     <TextBlock Text="{Binding Tag.EcBowlingReviews, RelativeSource={RelativeSource TemplatedParent}}"/>
+ </StackPanel>
  </Grid></Grid>
  <!-- EC_EVENTS -->
  </Grid>
